@@ -11,5 +11,7 @@ describe('reported moderation regressions',()=>{
  it.each(['김민수','민수','허가온','가온','지원','사랑','수정','준','허준'])('does not hold an unregistered ordinary name: %s',text=>expect(localModeration('학교 이야기',text,['이서연'])).toEqual([]));
  it('checks runtime name changes on the next request',()=>{expect(reviewContent('학교 이야기','김민수와 함께 책을 읽어요.').status).toBe('APPROVED');expect(reviewContent('학교 이야기','김민수와 함께 책을 읽어요.',['김민수']).status).toBe('PENDING');});
  it('does not assemble a name across title and body',()=>expect(localModeration('이서','연과 함께 이야기해요.',['이서연'])).not.toContain('회원 이름 포함 · 운영진 확인 필요'));
- it.each(['씌발','야스','질싸','성노예','느그부모','sibal','bozi'])('uses attributed Korcen literal data: %s',text=>expect(reviewContent('내용 검사',text).status).toBe('PENDING'));
+ // Korcen terms and 36 overlapping common words are held in third_party/quarantine/ (2026-12-06)
+ // until the korean-profanity-resources owner confirms terms of use. Restore these as PENDING then.
+ it.each(['씌발','야스','질싸','성노예','느그부모','sibal','bozi','성관계','강간','음경'])('does not apply held quarantine terms: %s',text=>expect(reviewContent('내용 검사',text).status).toBe('APPROVED'));
 });

@@ -1,7 +1,6 @@
 import {ABUSIVE_TERMS,SEXUAL_TERMS,ABUSIVE_INITIALS} from './content-rules.ts';
 import {POLITICAL_REVIEW_TERMS} from './political-rules.ts';
 import {memberNameFragments} from './member-name-rules.ts';
-import {KORCEN_ENGLISH_TERMS} from './korcen-terms.ts';
 
 const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
 const JUNG='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ';
@@ -25,7 +24,7 @@ function jamo(value:string,keyboard=false){
 const profanity=ABUSIVE_TERMS.map(term=>jamo(term)).filter(Boolean);
 const sexual=SEXUAL_TERMS.map(term=>jamo(term)).filter(Boolean);
 const political=POLITICAL_REVIEW_TERMS.map(term=>jamo(term)).filter(Boolean);
-const borrowedEnglish=new RegExp('(?:^|[^a-z])(?:'+KORCEN_ENGLISH_TERMS.join('|')+')(?=$|[^a-z])','iu');
+// Korcen English terms are held in third_party/quarantine/ and not applied (2026-12-06).
 const communitySlang=['재기하다','재기하','재기해','여시','여성시대','펨코','에펨코리아','일베','일간베스트','디시','디씨','디시인사이드','운지','우흥','예아','북딱','북따닥','이기야'].map(term=>jamo(term));
 const initials=ABUSIVE_INITIALS.map(term=>jamo(term)).filter(Boolean);
 const allowedInitials=new Set(['ㄱㅅ','ㄱㄱ','ㄴㄴ','ㅇㅇ','ㅇㅋ','ㅇㅈ','ㅊㅋ','ㅊㅊ','ㅈㅅ','ㄹㅇ','ㅎㅇ','ㅂㅂ','ㅂㅇ'].map(term=>jamo(term)));
@@ -62,7 +61,6 @@ export function localModeration(title:string,content:string,memberNames:string[]
  const runs=rawRuns;
  if(runs.some(run=>{const value=jamo(run);return value.length>=5&&!/^[ㅋㅎㄷㅠㅜ]+$/u.test(value)&&!allowedInitials.has(value)&&new Set(value).size>=3;}))reasons.push('긴 초성 표현 확인 필요');
  if(/(?:너(?:는|희)?|너네|니네|쟤|걔|이|저)\s*(?:새끼|놈|년|돼지|고아)|(?:죽어|못생겼|멍청|왕따\s*시키|쓰레기\s*(?:같|새끼)|한심)/u.test(text))reasons.push('타인 비방 의심 표현');
- if(borrowedEnglish.test(text)&&!reasons.includes('욕설·혐오 의심 표현'))reasons.push('욕설·혐오 의심 표현');
  return [...new Set(reasons)];
 }
 export function publicationStatus(ruleReasons:string[]):'PENDING'|'APPROVED'{
