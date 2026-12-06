@@ -1,6 +1,6 @@
 // Adapted literal terms from Tanat05/Korcen, MIT License.
 // Source revision: eecd9763dbdccce3dc96ddb578ef0b6396058fa9
-// See third_party/korcen-LICENSE.txt and THIRD_PARTY_NOTICES.md.
+// HELD, NOT APPLIED since 2026-12-06: see ./README.md. License: ../korcen-LICENSE.txt.
 // Modified: selected Korean literal categories, deduplicated; identity-only words,
 // single characters, regex code and ambiguous mixed-script patterns are excluded.
 export const KORCEN_ABUSIVE_TERMS=[
