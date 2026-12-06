@@ -53,9 +53,11 @@ export function localModeration(title:string,content:string,memberNames:string[]
  if(politicalVersions.some(value=>political.some(term=>value.includes(term)))||/(?:^|[^a-z])(?:trump|biden|obama|putin|hitler|mussolini|nazis?|nazism|fascis[mt]|populism|feminism|communism)(?=$|[^a-z])/iu.test(text))reasons.push('정치·이념·정치인 관련 표현 · 운영진 확인 필요');
  const rawRuns=(title+'\n'+content).normalize('NFC').match(/[ㄱ-ㅎㅏ-ㅣ\u1100-\u11ff]+/gu)??[];
  if(versions.some(value=>profanity.some(term=>value.includes(term)))||rawRuns.some(run=>initials.some(term=>jamo(run).includes(term)))||/(?:^|[^a-z])(?:f[\W\d_]*u[\W\d_]*c[\W\d_]*k(?:ing|er|you)?|s[\W\d_]*h[\W\d_]*i[\W\d_]*t|s+h?i+bal|byungsin|bitch|asshole|motherfucker|cunt|slut|whore|retard(?:ed)?|nigg(?:er|a)|faggot)(?=$|[^a-z])/iu.test(text))reasons.push('욕설·혐오 의심 표현');
- if(versions.some(value=>sexual.some(term=>value.includes(term)))||/(?:^|[^a-z])(?:s[\W\d_]*e[\W\d_]*x|p[\W\d_]*o[\W\d_]*r[\W\d_]*n(?:ography)?|hentai|penis|vagina|masturbat\w*|bozi|jaji|blowjob|pussy|dick|nudes?)(?=$|[^a-z])/iu.test(text))reasons.push('성적·성 관련 민감 표현');
+ // Terms with digits are checked here: jamo() drops digits, so '19금' would become '금'.
+ if(versions.some(value=>sexual.some(term=>value.includes(term)))||/(?:18|19)\s*(?:금|세\s*이상|禁|\+)/u.test(text)||/(?:^|[^a-z])(?:s[\W\d_]*e[\W\d_]*x|p[\W\d_]*o[\W\d_]*r[\W\d_]*n(?:ography)?|hentai|penis|vagina|masturbat\w*|bozi|jaji|blowjob|pussy|dick|nudes?)(?=$|[^a-z])/iu.test(text))reasons.push('성적·성 관련 민감 표현');
  if(/(?:https?\s*:|www\s*\.|(?:[a-z\d가-힣-]+\s*[.。]\s*)+[a-z]{2,63}(?:\b|\/))/iu.test(text))reasons.push('외부 사이트 링크');
- if(/01[016789][\s-]?\d{3,4}[\s-]?\d{4}/u.test(text))reasons.push('연락처 등 개인정보 확인 필요');
+ const contactTerms=['오픈채팅','오픈카톡','카톡아이디','카톡추가','갠톡','텔레그램','인스타','디엠','디스코드','디코','페메','라인아이디','연락처','전화번호','번호줘','번호교환'].map(term=>jamo(term));
+ if(/01[016789][\s-]?\d{3,4}[\s-]?\d{4}/u.test(text)||versions.some(value=>contactTerms.some(term=>value.includes(term)))||/(?:^|[^a-z])(?:dm|kakao|telegram|discord|insta(?:gram)?|line\s*id)(?=$|[^a-z])|@[a-z\d._]{3,}/iu.test(text))reasons.push('연락처 등 개인정보 확인 필요');
  // Common short abbreviations and laughter/crying/emphasis are allowed.
  const runs=rawRuns;
  if(runs.some(run=>{const value=jamo(run);return value.length>=5&&!/^[ㅋㅎㄷㅠㅜ]+$/u.test(value)&&!allowedInitials.has(value)&&new Set(value).size>=3;}))reasons.push('긴 초성 표현 확인 필요');
