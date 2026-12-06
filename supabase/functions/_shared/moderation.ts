@@ -24,7 +24,6 @@ function jamo(value:string,keyboard=false){
 const profanity=ABUSIVE_TERMS.map(term=>jamo(term)).filter(Boolean);
 const sexual=SEXUAL_TERMS.map(term=>jamo(term)).filter(Boolean);
 const political=POLITICAL_REVIEW_TERMS.map(term=>jamo(term)).filter(Boolean);
-// Korcen English terms are held in third_party/quarantine/ and not applied (2026-12-06).
 const communitySlang=['재기하다','재기하','재기해','여시','여성시대','펨코','에펨코리아','일베','일간베스트','디시','디씨','디시인사이드','운지','우흥','예아','북딱','북따닥','이기야'].map(term=>jamo(term));
 const initials=ABUSIVE_INITIALS.map(term=>jamo(term)).filter(Boolean);
 const allowedInitials=new Set(['ㄱㅅ','ㄱㄱ','ㄴㄴ','ㅇㅇ','ㅇㅋ','ㅇㅈ','ㅊㅋ','ㅊㅊ','ㅈㅅ','ㄹㅇ','ㅎㅇ','ㅂㅂ','ㅂㅇ'].map(term=>jamo(term)));
@@ -53,8 +52,8 @@ export function localModeration(title:string,content:string,memberNames:string[]
  });
  if(politicalVersions.some(value=>political.some(term=>value.includes(term)))||/(?:^|[^a-z])(?:trump|biden|obama|putin|hitler|mussolini|nazis?|nazism|fascis[mt]|populism|feminism|communism)(?=$|[^a-z])/iu.test(text))reasons.push('정치·이념·정치인 관련 표현 · 운영진 확인 필요');
  const rawRuns=(title+'\n'+content).normalize('NFC').match(/[ㄱ-ㅎㅏ-ㅣ\u1100-\u11ff]+/gu)??[];
- if(versions.some(value=>profanity.some(term=>value.includes(term)))||rawRuns.some(run=>initials.some(term=>jamo(run).includes(term)))||/(?:^|[^a-z])(?:f[\W\d_]*u[\W\d_]*c[\W\d_]*k(?:ing|er|you)?|s[\W\d_]*h[\W\d_]*i[\W\d_]*t|bitch|asshole|motherfucker|cunt|slut|whore|retard(?:ed)?|nigg(?:er|a)|faggot)(?=$|[^a-z])/iu.test(text))reasons.push('욕설·혐오 의심 표현');
- if(versions.some(value=>sexual.some(term=>value.includes(term)))||/(?:^|[^a-z])(?:s[\W\d_]*e[\W\d_]*x|p[\W\d_]*o[\W\d_]*r[\W\d_]*n(?:ography)?|hentai|penis|vagina|masturbat\w*|blowjob|pussy|dick|nudes?)(?=$|[^a-z])/iu.test(text))reasons.push('성적·성 관련 민감 표현');
+ if(versions.some(value=>profanity.some(term=>value.includes(term)))||rawRuns.some(run=>initials.some(term=>jamo(run).includes(term)))||/(?:^|[^a-z])(?:f[\W\d_]*u[\W\d_]*c[\W\d_]*k(?:ing|er|you)?|s[\W\d_]*h[\W\d_]*i[\W\d_]*t|s+h?i+bal|byungsin|bitch|asshole|motherfucker|cunt|slut|whore|retard(?:ed)?|nigg(?:er|a)|faggot)(?=$|[^a-z])/iu.test(text))reasons.push('욕설·혐오 의심 표현');
+ if(versions.some(value=>sexual.some(term=>value.includes(term)))||/(?:^|[^a-z])(?:s[\W\d_]*e[\W\d_]*x|p[\W\d_]*o[\W\d_]*r[\W\d_]*n(?:ography)?|hentai|penis|vagina|masturbat\w*|bozi|jaji|blowjob|pussy|dick|nudes?)(?=$|[^a-z])/iu.test(text))reasons.push('성적·성 관련 민감 표현');
  if(/(?:https?\s*:|www\s*\.|(?:[a-z\d가-힣-]+\s*[.。]\s*)+[a-z]{2,63}(?:\b|\/))/iu.test(text))reasons.push('외부 사이트 링크');
  if(/01[016789][\s-]?\d{3,4}[\s-]?\d{4}/u.test(text))reasons.push('연락처 등 개인정보 확인 필요');
  // Common short abbreviations and laughter/crying/emphasis are allowed.
