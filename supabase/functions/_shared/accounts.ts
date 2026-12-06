@@ -1,4 +1,7 @@
 export const LOGIN_DOMAIN='accounts.mpms.invalid';
+export const ROLE_LEVELS:Record<string,number>={STUDENT:1,CLASS_OFFICER:2,COUNCIL_OFFICER:3,COUNCIL_EXECUTIVE:4,PR_DIRECTOR:4,SUPERVISING_TEACHER:5};
+// L5 manages every level; other managers only accounts strictly below their own level.
+export function managesLevel(actorLevel:number,targetLevel:number){return actorLevel===5||targetLevel<actorLevel;}
 export function normalizeLoginId(value:string){return value.trim().toLowerCase();}
 export function authEmail(value:string){return `${normalizeLoginId(value)}@${LOGIN_DOMAIN}`;}
 export function parseStudentId(value:string){

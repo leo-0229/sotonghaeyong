@@ -1,6 +1,6 @@
 import {createClient} from 'npm:@supabase/supabase-js@2.119.0';
 import {sealTemporaryPassword,openTemporaryPassword} from '../_shared/temporary-vault.ts';
-import {authEmail,parseStudentId,temporaryCredentials,validateCredentials} from '../_shared/accounts.ts';
+import {authEmail,managesLevel,parseStudentId,ROLE_LEVELS,temporaryCredentials,validateCredentials} from '../_shared/accounts.ts';
 Deno.serve(async(req:Request)=>{
  const origin=req.headers.get('origin')??'';const allowed=(Deno.env.get('ALLOWED_ORIGINS')??'').split(',').map(x=>x.trim());
  if(!allowed.includes(origin))return new Response('Origin not allowed',{status:403});
@@ -42,6 +42,7 @@ Deno.serve(async(req:Request)=>{
    const credentials=input.operation==='reissue'?temporaryCredentials():null;
    const sealed=credentials?await sealTemporaryPassword(Deno.env.get('TEMP_CREDENTIAL_KEY')??'',input.userId,credentials.password):null;
    const {data:job,error:beginError}=await admin.rpc('begin_managed_account_action',{p_actor:user.id,p_target:input.userId,p_name:input.confirmName,p_operation:input.operation,p_login_id:credentials?.loginId??null,p_sealed:sealed});
+   if(beginError?.message.includes('EQUAL_OR_HIGHER_ROLE_DENIED'))return reply({error:'L4 이상 계정은 L5만 삭제할 수 있습니다.'},403);
    if(beginError)return reply({error:'이름이 일치하는지, 대상이 이용 가능한 계정인지 확인하세요. 본인 계정과 마지막 L5는 처리할 수 없습니다.'},409);
    if(input.operation==='delete'){
     const {error}=await admin.auth.admin.deleteUser(input.userId);
@@ -67,6 +68,7 @@ Deno.serve(async(req:Request)=>{
    if(typeof input.name!=='string'||input.name.trim().length<2||input.name.trim().length>30||(input.role!=='SUPERVISING_TEACHER'&&(!['MALE','FEMALE'].includes(input.gender)||typeof input.studentId!=='string')))return reply({error:'학번·이름·성별을 확인해 주세요.'},400);
    const role=input.role??'STUDENT';if(role==='SUPERVISING_TEACHER'&&lvl!==5)return reply({error:'L5 계정은 L5만 발급할 수 있습니다.'},403);const student=role==='SUPERVISING_TEACHER'?null:parseStudentId(input.studentId);
    if(!['STUDENT','CLASS_OFFICER','COUNCIL_OFFICER','COUNCIL_EXECUTIVE','PR_DIRECTOR','SUPERVISING_TEACHER'].includes(role))return reply({error:'허용되지 않은 등급입니다.'},400);
+   if(!managesLevel(lvl,ROLE_LEVELS[role]))return reply({error:'L4 이상 계정은 L5만 발급할 수 있습니다.'},403);
    const {error:rate}=await admin.rpc('reserve_account_request',{p_user:user.id,p_operation:'issue'});if(rate)return reply({error:'발급 요청이 많습니다. 잠시 후 다시 시도해 주세요.'},429);
    const credentials=temporaryCredentials();
    const {data:{user:created},error}=await admin.auth.admin.createUser({email:authEmail(credentials.loginId),password:credentials.password,email_confirm:true,user_metadata:{display_name:input.name.trim()},app_metadata:{credential_version:0}});

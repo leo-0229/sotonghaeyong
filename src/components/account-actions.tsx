@@ -1,7 +1,7 @@
 'use client';
 import {useState} from 'react';
 import {useDemo,runAction} from './demo-provider';
-import {isTeacher,level,type Member} from '@/lib/domain';
+import {isTeacher,level,managesRole,type Member} from '@/lib/domain';
 import {Button} from './ui/button';
 import Link from './navigation';
 
@@ -17,7 +17,7 @@ export function AccountActions({target}:{target:Member}){
  return <div>
   <div className="table-buttons">
    {isTeacher(member)&&target.status==='ACTIVE'&&<Button size="sm" variant="outline" disabled={working} onClick={()=>{close();setResetComplete(false);setAction('reissue');}}>비밀번호 초기화</Button>}
-   <Button size="sm" variant="ghost" disabled={working} onClick={()=>{close();setAction('delete');}}>계정 삭제</Button>
+   {managesRole(member,target.role)&&<Button size="sm" variant="ghost" disabled={working} onClick={()=>{close();setAction('delete');}}>계정 삭제</Button>}
   </div>
   {resetComplete&&<p role="status">초기화했습니다. <Link href="/admin/accounts">새 임시 아이디·비밀번호 확인</Link></p>}
   {action&&<form className="confirm-box" role="dialog" aria-label={`${target.name} ${action==='delete'?'계정 삭제':'비밀번호 초기화'} 확인`} onSubmit={e=>{

@@ -88,13 +88,14 @@ test('L5 filters member lists by class and numeric level together',async({page})
 test('L4 can register and delete members without L5 recovery access',async({page})=>{
  await choose(page,'학생회 회장단');await go(page,'/admin/accounts');
  await expect(page.getByRole('heading',{name:'임시 계정 발급',exact:true})).toBeVisible();
- await expect(page.getByRole('combobox',{name:'회원 등급'}).locator('option[value="SUPERVISING_TEACHER"]')).toHaveCount(0);
+ for(const role of ['SUPERVISING_TEACHER','COUNCIL_EXECUTIVE','PR_DIRECTOR'])await expect(page.getByRole('combobox',{name:'회원 등급'}).locator(`option[value="${role}"]`)).toHaveCount(0);
  await expect(page.getByRole('button',{name:'임시 로그인 정보 확인',exact:true})).toHaveCount(0);
  await page.getByLabel('학번',{exact:true}).fill('20317');await page.getByLabel('이름',{exact:true}).fill('공통권한학생');
  await page.getByRole('combobox',{name:'성별',exact:true}).selectOption('MALE');
  await page.getByRole('button',{name:'임시 계정 발급',exact:true}).click();
  await expect(page.locator('.issued-credentials')).toContainText('공통권한학생');
  await go(page,'/admin/members');
+ for(const name of ['담당 선생님','김하준']){const higher=page.getByRole('row').filter({hasText:name});await expect(higher).toHaveCount(1);await expect(higher.getByRole('button',{name:'계정 삭제',exact:true})).toHaveCount(0);}
  const row=page.getByRole('row').filter({hasText:'공통권한학생'});
  await expect(row.getByRole('button',{name:'비밀번호 초기화',exact:true})).toHaveCount(0);
  await row.getByRole('button',{name:'계정 삭제',exact:true}).click();

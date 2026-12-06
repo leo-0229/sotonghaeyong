@@ -8,7 +8,7 @@ import { cloudMutation } from '@/lib/backend';
 import { localModeration,publicationStatus } from '@/lib/moderation';
 import {BOARD_PREFIXES} from '../../supabase/functions/_shared/boards';
 import {authEmail,normalizeLoginId,parseStudentId,temporaryCredentials,validateCredentials} from '@/lib/accounts';
-import { canManageTask, canReview, isTeacher, isCouncil, level, postSchema, submitForClass, suggestionSchema, type AppState, type Member, type Role } from '@/lib/domain';
+import { canManageTask, canReview, isTeacher, isCouncil, level, managesRole, postSchema, submitForClass, suggestionSchema, type AppState, type Member, type Role } from '@/lib/domain';
 
 const STORAGE_KEY = 'mpms-draft-v2';
 type Update = (state: AppState, member: Member) => AppState;
@@ -159,7 +159,7 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
   async function issueAccount(input:{studentId:string;name:string;gender:'MALE'|'FEMALE';role:Role;position?:string}){
     const issuer=ref.current.members.find(m=>m.id===ref.current.currentMemberId);
     if(level(issuer)<4)throw new Error('L4 이상만 계정을 발급할 수 있습니다.');
-    if(input.role==='SUPERVISING_TEACHER'&&!isTeacher(issuer))throw new Error('L5 계정은 L5만 발급할 수 있습니다.');
+    if(!managesRole(issuer,input.role))throw new Error('L4 이상 계정은 L5만 발급할 수 있습니다.');
     const parsed=input.role==='SUPERVISING_TEACHER'?{studentId:'',classId:''}:parseStudentId(input.studentId);if(input.name.trim().length<2||input.name.trim().length>30||(input.role!=='SUPERVISING_TEACHER'&&!['MALE','FEMALE'].includes(input.gender)))throw new Error('이름·성별·등급을 확인해 주세요.');
     if(supabase){setBusy(true);try{const {data,error}=await supabase.functions.invoke('account-access',{body:{operation:'issue',...input,studentId:parsed.studentId}});if(error)throw new Error('발급하지 못했습니다. 학번 중복 여부와 계정 서버를 확인해 주세요.');await refresh();return data;}finally{setBusy(false);}}
     if(!demoAllowed())throw new Error('계정 서버가 설정되지 않았습니다.');
@@ -173,6 +173,7 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
     if(level(actor)<4||(operation==='reissue'&&!isTeacher(actor))||actor?.id===userId)throw new Error('계정 처리 권한을 확인해 주세요.');
     const target=ref.current.members.find(m=>m.id===userId);
     if(!target||target.name!==confirmName)throw new Error('대상 이름을 정확히 확인하세요.');
+    if(!managesRole(actor,target.role))throw new Error('L4 이상 계정은 L5만 삭제할 수 있습니다.');
     if(supabase){
       setBusy(true);try{
         const {error}=await supabase.functions.invoke('account-access',{body:{operation,userId,confirmName}});
