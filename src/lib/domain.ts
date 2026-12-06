@@ -17,6 +17,8 @@ export const level = (member: Member | undefined) => member?.status === 'ACTIVE'
 export const isCouncil = (member:Member|undefined) => level(member)>=3&&level(member)<=4;
 export const canReview = (member: Member | undefined) => level(member) >= 3;
 export const canManage = (member: Member | undefined) => level(member) >= 4;
+// Account issue/delete: L5 manages every level, L4 only accounts below its own level (L1-L3).
+export const managesRole = (actor: Member | undefined, role: Role) => level(actor) === 5 || (level(actor) >= 4 && ROLE_INFO[role].level < level(actor));
 export const isTeacher = (member: Member | undefined) => level(member) === 5;
 export type PostStatus = 'DRAFT' | 'PENDING' | 'APPROVED' | 'REJECTED' | 'HIDDEN';
 export interface HeartSummary {count:number;liked:boolean}

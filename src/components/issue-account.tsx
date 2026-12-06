@@ -2,7 +2,7 @@
 import {useEffect,useState} from 'react';
 import {Copy,KeyRound,UserPlus} from 'lucide-react';
 import {useDemo,runAction} from './demo-provider';
-import {isTeacher,level,ROLE_INFO,type Role} from '@/lib/domain';
+import {isTeacher,level,managesRole,ROLE_INFO,type Role} from '@/lib/domain';
 import {supabase} from '@/lib/supabase/browser';
 import {AccessDenied,PageHeading} from './shared';
 import {Button} from './ui/button';
@@ -42,7 +42,7 @@ export function IssueAccountScreen(){
      {role!=='SUPERVISING_TEACHER'&&<label>학번<input name="studentId" required inputMode="numeric" maxLength={5} minLength={5} pattern="[1-3][0-9]{4}" placeholder="예: 20315" autoComplete="off"/></label>}
      <label>이름<input name="name" required minLength={2} maxLength={30} autoComplete="off"/></label>
      {role!=='SUPERVISING_TEACHER'&&<label>성별<select name="gender" required><option value="">학교 확인 정보 선택</option><option value="MALE">남학생</option><option value="FEMALE">여학생</option></select></label>}
-     <label>회원 등급<select value={role} onChange={e=>setRole(e.target.value as Role)}>{Object.entries(ROLE_INFO).filter(([code])=>isTeacher(member)||code!=='SUPERVISING_TEACHER').map(([code,r])=><option key={code} value={code}>L{r.level} {r.label}</option>)}</select></label>
+     <label>회원 등급<select value={role} onChange={e=>setRole(e.target.value as Role)}>{Object.entries(ROLE_INFO).filter(([code])=>managesRole(member,code as Role)).map(([code,r])=><option key={code} value={code}>L{r.level} {r.label}</option>)}</select></label>
      {role==='CLASS_OFFICER'&&<label>학급 직책<select name="position"><option value="CLASS_PRESIDENT">반장</option><option value="CLASS_VICE_PRESIDENT">부반장</option></select></label>}
     </div>
     <div className="form-actions"><Button disabled={busy||issuing}><UserPlus size={15}/>{issuing?'발급 중…':'임시 계정 발급'}</Button></div>
