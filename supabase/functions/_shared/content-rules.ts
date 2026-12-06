@@ -2,7 +2,7 @@
 // identities and ordinary nouns are not slurs.
 // Korcen terms and words that also appear in the unlicensed list of
 // Tanat05/korean-profanity-resources are held in third_party/quarantine/ and NOT applied
-// until the owner confirms the terms of use. See third_party/quarantine/README.md.
+// by operator decision. See third_party/quarantine/README.md.
 export const ABUSIVE_TERMS=[
  '씨발','시발','씨빨','씨팔','시팔','씨벌','씨불','씹할','씨부리','씹새','씹년','쌍놈','쌍년',
  '새끼','새기','색기','개새기','개색기','개색끼','개자식','개년','개놈','개돼지','개쓰레기','개소리','개지랄','개차반','개판',

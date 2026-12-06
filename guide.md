@@ -330,7 +330,7 @@ npm.cmd run audit:release -- --out
 
 정치인 명단과 규칙은 `supabase/functions/_shared/`에서 관리합니다. 모든 인물을 자동 식별하지 않으므로 필요한 변경 후 `moderate-post`를 다시 배포합니다. 일반 사람 이름 사전은 사용하지 않습니다. 등록 회원 이름은 서버 전용 `moderation_member_names()`로 읽으며 이름 전체와 두 음절 이상 이름 부분을 검사합니다. 명단 조회 실패 시 자동 공개하지 않습니다. 실제 명단을 소스·정적 빌드에 복사하지 않습니다.
 
-욕설 규칙은 직접 작성한 단어만 적용합니다. Korcen 단어와 korean-profanity-resources 목록과 겹치는 단어는 저장소 주인의 이용 조건 확인 전까지 `third_party/quarantine/`에 보류하며 적용하지 않습니다. [외부 자료 고지](THIRD_PARTY_NOTICES.md), `third_party/korcen-LICENSE.txt`, `public/licenses/`의 저작권·라이선스 고지는 유지합니다. 검사 규칙이 바뀌어도 기존 공개 글을 자동 일괄 삭제하거나 숨기지 않습니다.
+욕설 규칙은 직접 작성한 단어만 적용합니다. Korcen 단어와 korean-profanity-resources 목록과 겹치는 단어는 운영자 결정에 따라 `third_party/quarantine/`에 보류하며 적용하지 않습니다. [외부 자료 고지](THIRD_PARTY_NOTICES.md), `third_party/korcen-LICENSE.txt`, `public/licenses/`의 저작권·라이선스 고지는 유지합니다. 검사 규칙이 바뀌어도 기존 공개 글을 자동 일괄 삭제하거나 숨기지 않습니다.
 
 학교의 정식 운영 승인, 개인정보 보유·파기 기간과 담당 창구, 미성년자 관련 절차는 학교에서 확정해야 합니다. 사이트 개인정보 안내는 정식 처리방침을 대신하지 않습니다.
 
