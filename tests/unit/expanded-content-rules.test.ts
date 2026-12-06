@@ -12,4 +12,7 @@ describe('reported moderation regressions',()=>{
  it('checks runtime name changes on the next request',()=>{expect(reviewContent('학교 이야기','김민수와 함께 책을 읽어요.').status).toBe('APPROVED');expect(reviewContent('학교 이야기','김민수와 함께 책을 읽어요.',['김민수']).status).toBe('PENDING');});
  it('does not assemble a name across title and body',()=>expect(localModeration('이서','연과 함께 이야기해요.',['이서연'])).not.toContain('회원 이름 포함 · 운영진 확인 필요'));
  it.each(['씌발','개새끼','존나','좆같','질싸','성노예','sibal','bozi','성관계','강간','음경'])('queues project-written terms: %s',text=>expect(reviewContent('내용 검사',text).status).toBe('PENDING'));
+ // Draft policy: ordinary words that look risky are queued on purpose; staff release them in review.
+ it.each([['성교육 시간','성적·성 관련 민감 표현'],['야스오 장인','성적·성 관련 민감 표현'],['미친 듯이 좋아','욕설·혐오 의심 표현'],['시바견 귀여워','욕설·혐오 의심 표현'],['한남동','욕설·혐오 의심 표현'],['오픈채팅 들어와','연락처 등 개인정보 확인 필요'],['dm 주세요','연락처 등 개인정보 확인 필요'],['@abc_def 팔로우','연락처 등 개인정보 확인 필요'],['정당 활동','정치·이념·정치인 관련 표현 · 운영진 확인 필요'],['김정은','정치·이념·정치인 관련 표현 · 운영진 확인 필요'],['19금 영상','성적·성 관련 민감 표현']])('queues risky-looking ordinary text: %s',(text,reason)=>expect(localModeration('제목',text)).toContain(reason));
+ it('does not turn digit terms into ordinary syllables',()=>expect(localModeration('궁금해용 질문 게시글 편집 확인','학교 도서관을 이용하는 방법을 알고 싶습니다.')).toEqual([]));
 });
