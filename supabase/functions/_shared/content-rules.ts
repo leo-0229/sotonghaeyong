@@ -1,8 +1,6 @@
-// Hand-written school rules. Matches are review hints, not proof of intent; neutral
-// identities and ordinary nouns are not slurs.
-// Korcen terms and words that also appear in the unlicensed list of
-// Tanat05/korean-profanity-resources are held in third_party/quarantine/ and NOT applied
-// by operator decision. See third_party/quarantine/README.md.
+// School rules written for this project. Do not copy terms from external word lists or
+// datasets. Matches are review hints, not proof of intent; neutral identities and ordinary
+// nouns are not slurs.
 export const ABUSIVE_TERMS=[
  '씨발','시발','씨빨','씨팔','시팔','씨벌','씨불','씹할','씨부리','씹새','씹년','쌍놈','쌍년',
  '새끼','새기','색기','개새기','개색기','개색끼','개자식','개년','개놈','개돼지','개쓰레기','개소리','개지랄','개차반','개판',
@@ -11,6 +9,8 @@ export const ABUSIVE_TERMS=[
  '니애미','니애비','느금마','느개비','니미럴','니미뽕','니기미','패드립','애미뒤진','애비뒤진','후레자식',
  '갈보','창녀','남창','걸레년','걸레같','걸레새끼','썅년','김치녀','된장녀','맘충','한남충','한녀충','한남유충','냄져',
  '급식충','틀딱','틀니딱딱','잼민충','지잡충','정공새끼','장애새끼','장애년','흑형새끼','깜둥이','짱깨','쪽바리','쪼다','조센징','똥남아',
+ '씨부랄','씨부럴','씨바','씌발','쓰발','씹새끼','씹놈','개새끼','븅신','빙신','존나','졸라','좇같','좆같','좆까','좆밥',
+ '니에미','니에비','느금','호로새끼','창놈','썅놈','화냥년','애자',
  '홍어새끼','전라디언','경상디언','수꼴','빨갱이새끼','정신병자새끼','게이새끼','레즈년','호모새끼','한심한새끼','버러지새끼',
 ];
 export const SEXUAL_TERMS=[
@@ -18,6 +18,8 @@ export const SEXUAL_TERMS=[
  '자지','보지','불알','부랄','좆','항문섹스','질입구','클리토리스','페니스','젖꼭지','애널','후장','포르노','야동','야설','야짤','음란','나체','누드','알몸사진',
  '성매매','매춘','매음','성착취','성폭력','성추행','성희롱','강제추행','몰카유포','불법촬영','딥페이크성','리벤지포르노','조건만남','원나잇','콘돔','피임',
  '오럴섹스','펠라치오','펠라','커닐링구스','파이즈리','보빨','자빨','핸드잡','갱뱅','난교','수간','근친상간','로리콘','쇼타콘','페도필리아',
+ '쎅스','쎽스','성관계','성행위','음경','음순','발기','발정','유두','강간','성노예','질싸','풋잡','스와핑',
+ '오르가즘','젖탱이','젖통','유방',
  '오나홀','딜도','러브젤','애액','성인물','성인영상','19금영상',
 ];
-export const ABUSIVE_INITIALS=['ㅅㅂ','ㅆㅂ','ㅅㅃ','ㅂㅅ','ㅄ','ㅈㄹ','ㅅㄲ','ㄲㅈ','ㄴㄱㅁ','ㄴㅇㅁ'];
+export const ABUSIVE_INITIALS=['ㅅㅂ','ㅆㅂ','ㅅㅃ','ㅂㅅ','ㅄ','ㅈㄹ','ㅅㄲ','ㄲㅈ','ㄴㄱㅁ','ㄴㅇㅁ','ㅈㄲ'];
