@@ -20,7 +20,7 @@ export function HomeOverview({renderPosts}:{renderPosts:(posts:Post[])=>ReactNod
   const links=[roleLink,['/suggestions','전자 건의함','학생회에 의견 전달'],['/boards/lost','분실물','분실·습득 소식 확인'],['/council-channel','학생회 채널','학생회와 개별 연락']];
   return <>
     <PageHeading eyebrow="진주 문산중학교 · 학생 자치 커뮤니티" title="소통해용." description={`${member?.name} 님, 오늘의 학교 소식과 필요한 메뉴를 확인해 보세요.`}/>
-    <section className={styles.welcome} aria-label="자주 사용하는 서비스"><div><span>함께 나누는 학교생활</span><h2>작은 의견도, 새로운 소식도 여기서.</h2><p>공지 확인부터 학생회와의 소통까지 한곳에서 시작해요.</p></div><nav>{links.map(([href,title,description])=><Link key={href} href={href}><strong>{title}<span aria-hidden>↗</span></strong><span>{description}</span></Link>)}</nav></section>
+    <section className={styles.welcome} aria-label="자주 사용하는 서비스"><div><h2>소통해용</h2></div><nav>{links.map(([href,title,description])=><Link key={href} href={href}><strong>{title}<span aria-hidden>↗</span></strong><span>{description}</span></Link>)}</nav></section>
     <div className={styles.grid}>
       <section className="panel"><PanelHeading title="주요 공지" href="/announcements"/>{notices.length?<div className={styles.rows}>{notices.map(p=><Link key={p.id} href={'/posts/'+p.id}><strong>{p.title}</strong><time dateTime={p.date}>{shortDate(p.date)}</time></Link>)}</div>:<EmptyState title="새로운 공지를 기다리고 있어요"/>}</section>
       <section className="panel"><PanelHeading title="학생회 소식" href="/boards/report"/>{news.length?<div className={styles.rows}>{news.map(p=><Link key={p.id} href={'/posts/'+p.id}><strong>{p.title}</strong><time dateTime={p.date}>{shortDate(p.date)}</time></Link>)}</div>:<EmptyState title="등록된 학생회 소식이 없어요"/>}</section>
