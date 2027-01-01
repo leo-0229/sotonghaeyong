@@ -120,3 +120,17 @@ test('shows the Korean year, highlights the current tab and submits a trimmed se
   await search.getByRole('button').click();
   await expect(page).toHaveURL(/search\?q=%EB%AC%B8%EC%82%B0%EC%A0%9C$/);
 });
+
+test('home links lead to the matching council notices and lost item form', async ({page}) => {
+  await choose(page);
+  await go(page, '/');
+  const shortcuts = page.getByRole('navigation', {name: '자주 사용하는 서비스'});
+  await expect(shortcuts.getByRole('link', {name: /설문조사/})).toBeVisible();
+  await page.locator('.panel-heading').filter({hasText: '학생회 공지'}).getByText('더보기').click();
+  await expect(page.getByRole('heading', {name: '학생회 공지', level: 1})).toBeVisible();
+  await go(page, '/');
+  await shortcuts.getByRole('link', {name: /분실물/}).click();
+  await page.locator('main').getByRole('link', {name: '글쓰기'}).click();
+  await expect(page.getByRole('combobox', {name: '게시판', exact: true})).toHaveValue('lost');
+  await expect(page.getByPlaceholder(/보관 장소/)).toBeVisible();
+});
