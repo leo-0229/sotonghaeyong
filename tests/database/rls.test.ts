@@ -23,7 +23,7 @@ beforeAll(async () => {
     create table auth.users(id uuid primary key,raw_user_meta_data jsonb not null default '{}');
     create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;`);
   await db.exec(await readFile('supabase/migrations/202611080001_initial.sql', 'utf8'));
-  await db.query('insert into public.school_classes(id,school_year,grade,room) values ($1,2026,2,3),($2,2026,1,1)', [ids.class1, ids.class2]);
+  await db.query("insert into public.school_classes(id,school_year,grade,room) select id,extract(year from now() at time zone 'Asia/Seoul')::int,grade,room from (values ($1::uuid,2,3),($2::uuid,1,1)) as classes(id,grade,room)", [ids.class1, ids.class2]);
   const users = [['student', 'STUDENT'], ['president', 'CLASS_OFFICER'], ['vice', 'CLASS_OFFICER'], ['officer', 'COUNCIL_OFFICER'], ['executive', 'COUNCIL_EXECUTIVE'], ['teacher', 'SUPERVISING_TEACHER'], ['otherRep', 'CLASS_OFFICER'], ['pending', 'STUDENT']] as const;
   for (const [key, role] of users) {
     await db.query('insert into auth.users(id,raw_user_meta_data) values($1,$2::jsonb)', [ids[key], JSON.stringify({ display_name: `체험${key}` })]);

@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { createSeed } from '@/lib/seed';
+import { createSeed, upgradeDemoDates } from '@/lib/seed';
 import {viewDate} from '@/lib/post-views';
 import { demoAllowed, supabase } from '@/lib/supabase/browser';
 import { cloudMutation } from '@/lib/backend';
@@ -109,7 +109,7 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
     const load = () => {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) { const parsed = JSON.parse(raw) as AppState; if (Array.isArray(parsed.members) && Array.isArray(parsed.posts) && Array.isArray(parsed.tasks)) { ref.current = parsed; setState(parsed); } }
+        if (raw) { const parsed = JSON.parse(raw) as AppState; if (Array.isArray(parsed.members) && Array.isArray(parsed.posts) && Array.isArray(parsed.tasks)) { ref.current = upgradeDemoDates(parsed); setState(ref.current); } }
       } catch { notify('저장된 체험 데이터를 읽지 못해 기본 화면을 표시합니다.'); }
       setReady(true);
     };
@@ -130,7 +130,7 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
     if(!demoAllowed()) throw new Error('운영 로그인 서버를 먼저 설정해 주세요.');
     // Re-read persisted state so another tab's newer submission version is respected.
     const raw = localStorage.getItem(STORAGE_KEY);
-    const latest: AppState = raw ? JSON.parse(raw) : ref.current;
+    const latest: AppState = raw ? upgradeDemoDates(JSON.parse(raw)) : ref.current;
     const actor = latest.members.find(m => m.id === ref.current.currentMemberId);
     if (!actor || !level(actor)) throw new Error('승인된 체험 계정을 선택해 주세요.');
     persist(update({ ...latest, currentMemberId: actor.id }, actor));
