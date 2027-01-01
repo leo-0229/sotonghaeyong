@@ -2,7 +2,7 @@ import {expect,test,type Page} from '@playwright/test';
 const go=(page:Page,path:string)=>page.goto('/#'+path);
 async function choose(page:Page,label:string){await go(page,'/login');await page.locator('.demo-accounts button').filter({hasText:label}).click();await expect(page.locator('.login-main')).toHaveCount(0);}
 async function question(page:Page,title:string){await go(page,'/suggestions/new');await page.getByLabel('제목',{exact:true}).fill(title);await page.getByLabel('건의 내용').fill('도서관 이용 안내를 더 자세히 알려 주시면 좋겠어요.');await page.getByRole('button',{name:'건의·질문 등록',exact:true}).click();await page.getByRole('link',{name:title,exact:true}).click();}
-test.beforeEach(async({page})=>{await page.clock.install({time:new Date('2026-11-09T09:00:00+09:00')});});
+test.beforeEach(async({page})=>{await page.clock.install({time:new Date('2027-11-09T09:00:00+09:00')});});
 
 test('authors edit question fields, keep one question and requeue suspicious replacements',async({page})=>{
  await choose(page,'일반 학생');await question(page,'도서관 건의 수정 확인');await page.clock.runFor(1000);

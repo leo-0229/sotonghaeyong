@@ -5,7 +5,7 @@ async function choose(page:Page,role='일반 학생'){
   await go(page,'/login');await page.locator('.demo-accounts button').filter({hasText:role}).click();
   await expect(page.locator('.login-main')).toHaveCount(0);
 }
-test.beforeEach(async({page})=>{await page.clock.install({time:new Date('2026-11-23T12:00:00+09:00')});});
+test.beforeEach(async({page})=>{await page.clock.install({time:new Date('2027-11-23T12:00:00+09:00')});});
 
 test('board filters survive opening a post, back navigation and reload',async({page})=>{
   await choose(page);
@@ -103,4 +103,20 @@ test('pledge filters and history show the actual saved status and manual progres
   await page.getByRole('button',{name:'완료',exact:true}).click();const card=page.locator('.pledge-card').filter({hasText:'추진 이력 확인 공약'});await card.getByText('진행 상황 업데이트 이력',{exact:true}).click();
   await expect(card.locator('.pledge-history')).toContainText('담당자가 입력한 실제 진행 내용을 보관합니다.');await expect(card.locator('.pledge-history')).toContainText('25%');
   await page.reload();await page.locator('.pledge-card').filter({hasText:'추진 이력 확인 공약'}).getByText('진행 상황 업데이트 이력',{exact:true}).click();await expect(page.locator('.pledge-history')).toContainText('추진 이력 확인 공약');
+});
+
+test('shows the Korean year, highlights the current tab and submits a trimmed search', async ({page}) => {
+  await page.clock.setFixedTime(new Date('2026-12-31T15:00:00Z'));
+  await choose(page);
+  await expect(page.locator('footer')).toContainText('© 2027 소통해용');
+  const tabs = page.getByRole('navigation', {name: '학교 소식 탭'});
+  await tabs.getByText('학교 행사').click();
+  await expect(tabs.locator('[aria-current="page"]')).toHaveText('학교 행사');
+  await expect(page.getByText('2027 문산제', {exact: true}).first()).toBeVisible();
+  const search = page.locator('.global-search');
+  await search.getByRole('searchbox').fill('  ');
+  await expect(search.getByRole('button')).toBeDisabled();
+  await search.getByRole('searchbox').fill('  문산제  ');
+  await search.getByRole('button').click();
+  await expect(page).toHaveURL(/search\?q=%EB%AC%B8%EC%82%B0%EC%A0%9C$/);
 });

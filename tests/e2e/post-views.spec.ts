@@ -1,7 +1,7 @@
 import {expect,test,type Page} from '@playwright/test';
 const go=(page:Page,path:string)=>page.goto('/#'+path);
 async function choose(page:Page,label:string){await go(page,'/login');await page.locator('.demo-accounts button').filter({hasText:label}).click();await expect(page.locator('.login-main')).toHaveCount(0);}
-test.beforeEach(async({page})=>{await page.clock.install({time:new Date('2026-11-14T12:00:00+09:00')});});
+test.beforeEach(async({page})=>{await page.clock.install({time:new Date('2027-11-14T12:00:00+09:00')});});
 
 test('reading counts once per member per day and survives reload',async({page})=>{
  await go(page,'/popular');await expect(page.getByRole('heading',{name:'체험 계정으로 둘러보기'})).toBeVisible();await expect(page.getByRole('heading',{name:'인기글',exact:true})).toHaveCount(0);
