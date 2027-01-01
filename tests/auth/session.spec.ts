@@ -58,13 +58,13 @@ test('a failed snapshot has a persistent retry and recovers without losing the s
   await expect(page.getByRole('heading',{name:'자료를 불러오지 못했어요'})).toBeVisible();
   await expect(page.getByRole('link',{name:'가상 자료가 표시됩니다'})).toHaveCount(0);
   control.fail=false;await page.getByRole('button',{name:'다시 불러오기'}).click();
-  await expect(page.getByRole('heading',{name:'소통해용.'})).toBeVisible();
-  await page.reload();await expect(page.getByRole('heading',{name:'소통해용.'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'소통해용',level:1,exact:true})).toBeVisible();
+  await page.reload();await expect(page.getByRole('heading',{name:'소통해용',level:1,exact:true})).toBeVisible();
 });
 
 test('late authenticated reads cannot restore private screens after logout',async({page})=>{
   const mock=await mockBackend(page);await login(page);
-  await expect(page.getByRole('heading',{name:'소통해용.'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'소통해용',level:1,exact:true})).toBeVisible();
   const previous=mock.control.snapshots;mock.hold();await login(page);
   await expect.poll(()=>mock.control.snapshots).toBeGreaterThan(previous);
   await page.locator('.profile-links').getByRole('button',{name:'로그아웃'}).click();
@@ -76,13 +76,13 @@ test('late authenticated reads cannot restore private screens after logout',asyn
 });
 
 test('a rejected session cannot keep displaying previously loaded member content',async({page})=>{
-  const {control}=await mockBackend(page);await login(page);await expect(page.getByRole('heading',{name:'소통해용.'})).toBeVisible();
+  const {control}=await mockBackend(page);await login(page);await expect(page.getByRole('heading',{name:'소통해용',level:1,exact:true})).toBeVisible();
   control.failAuth=true;await page.reload();await expect(page.getByRole('heading',{name:'자료를 불러오지 못했어요'})).toBeVisible();
   await expect(page.getByRole('link',{name:'가상 자료가 표시됩니다'})).toHaveCount(0);
 });
 
 test('a failed comment API preserves the draft for a deliberate retry',async({page})=>{
-  const {control}=await mockBackend(page);await login(page);await expect(page.getByRole('heading',{name:'소통해용.'})).toBeVisible();
+  const {control}=await mockBackend(page);await login(page);await expect(page.getByRole('heading',{name:'소통해용',level:1,exact:true})).toBeVisible();
   await page.goto('/#/posts/private-test-post');await page.getByLabel('댓글 내용',{exact:true}).fill('서버 오류가 나도 보존할 가상 댓글입니다.');await page.getByRole('button',{name:'댓글 등록',exact:true}).click();
   await expect(page.getByRole('status').filter({hasText:'댓글을 저장하지 못했습니다.'})).toBeVisible();await expect(page.getByLabel('댓글 내용',{exact:true})).toHaveValue('서버 오류가 나도 보존할 가상 댓글입니다.');expect(control.commentWrites).toBe(1);
   await expect(page.getByRole('button',{name:'댓글 등록',exact:true})).toBeEnabled();

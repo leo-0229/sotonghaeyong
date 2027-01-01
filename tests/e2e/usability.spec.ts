@@ -15,7 +15,7 @@ test('board filters survive opening a post, back navigation and reload',async({p
     localStorage.setItem('mpms-draft-v2',JSON.stringify(state));
   });
   await page.reload();
-  await expect(page.getByRole('heading',{name:'소통해용.',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'소통해용',level:1,exact:true})).toBeVisible();
   await go(page,'/search');await page.getByLabel('게시글 검색어').fill('검색연습');await page.locator('.board-search').getByRole('button',{name:'검색',exact:true}).click();
   await page.getByLabel('게시판 필터').selectOption('question');await page.getByLabel('말머리 필터').selectOption('value:궁금해용');await page.getByLabel('게시글 정렬').selectOption('views');
   await page.getByRole('button',{name:'2 페이지',exact:true}).click();const resultUrl=page.url();
