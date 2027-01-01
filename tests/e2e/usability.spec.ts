@@ -15,7 +15,7 @@ test('board filters survive opening a post, back navigation and reload',async({p
     localStorage.setItem('mpms-draft-v2',JSON.stringify(state));
   });
   await page.reload();
-  await expect(page.getByRole('heading',{name:'소통해용.',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'소통해용',level:1,exact:true})).toBeVisible();
   await go(page,'/search');await page.getByLabel('게시글 검색어').fill('검색연습');await page.locator('.board-search').getByRole('button',{name:'검색',exact:true}).click();
   await page.getByLabel('게시판 필터').selectOption('question');await page.getByLabel('말머리 필터').selectOption('value:궁금해용');await page.getByLabel('게시글 정렬').selectOption('views');
   await page.getByRole('button',{name:'2 페이지',exact:true}).click();const resultUrl=page.url();
@@ -119,4 +119,18 @@ test('shows the Korean year, highlights the current tab and submits a trimmed se
   await search.getByRole('searchbox').fill('  문산제  ');
   await search.getByRole('button').click();
   await expect(page).toHaveURL(/search\?q=%EB%AC%B8%EC%82%B0%EC%A0%9C$/);
+});
+
+test('home links lead to the matching council notices and lost item form', async ({page}) => {
+  await choose(page);
+  await go(page, '/');
+  const shortcuts = page.getByRole('navigation', {name: '자주 사용하는 서비스'});
+  await expect(shortcuts.getByRole('link', {name: /설문조사/})).toBeVisible();
+  await page.locator('.panel-heading').filter({hasText: '학생회 공지'}).getByText('더보기').click();
+  await expect(page.getByRole('heading', {name: '학생회 공지', level: 1})).toBeVisible();
+  await go(page, '/');
+  await shortcuts.getByRole('link', {name: /분실물/}).click();
+  await page.locator('main').getByRole('link', {name: '글쓰기'}).click();
+  await expect(page.getByRole('combobox', {name: '게시판', exact: true})).toHaveValue('lost');
+  await expect(page.getByPlaceholder(/보관 장소/)).toBeVisible();
 });
