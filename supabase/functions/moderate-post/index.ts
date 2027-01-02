@@ -1,6 +1,6 @@
 import {createClient} from 'npm:@supabase/supabase-js@2.119.0';
 import {reviewContent} from '../_shared/content-review.ts';
-import {BOARD_PREFIXES} from '../_shared/boards.ts';
+import {BOARD_PREFIXES,canWriteBoard} from '../_shared/boards.ts';
 Deno.serve(async(req:Request)=>{
  const origin=req.headers.get('origin')??'';
  const allowed=(Deno.env.get('ALLOWED_ORIGINS')??'').split(',').map(s=>s.trim());
@@ -29,7 +29,7 @@ Deno.serve(async(req:Request)=>{
   if(kind==='comment'&&(typeof input.postId!=='string'||(input.parentId!=null&&typeof input.parentId!=='string')))return reply({error:'댓글 대상을 확인하세요.'},400);
   if(kind==='suggestion-reply'&&typeof input.suggestionId!=='string')return reply({error:'답변 대상을 확인하세요.'},400);
   if(kind==='post'){
-   if(['notice','council','report'].includes(board)&&level<4)return reply({error:'공식 게시판은 L4 이상만 작성할 수 있습니다.'},403);
+   if(!canWriteBoard(board,level))return reply({error:'이 게시판에 글을 작성할 권한이 없습니다.'},403);
    if(input.editId){const {data:old,error}=await caller.from('posts').select('id,status').eq('id',input.editId).eq('author_id',user.id).maybeSingle();if(error||!old||old.status==='HIDDEN')return reply({error:'본인 글만 수정할 수 있습니다.'},403);}
   }
   if(kind==='comment'){const {data:post,error}=await caller.from('posts').select('id').eq('id',input.postId).eq('status','APPROVED').maybeSingle();if(error||!post)return reply({error:'공개된 글에만 댓글을 작성할 수 있습니다.'},403);}
