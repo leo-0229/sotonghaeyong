@@ -6,7 +6,7 @@ import {viewDate} from '@/lib/post-views';
 import { demoAllowed, supabase } from '@/lib/supabase/browser';
 import { cloudMutation } from '@/lib/backend';
 import { localModeration,publicationStatus } from '@/lib/moderation';
-import {BOARD_PREFIXES} from '../../supabase/functions/_shared/boards';
+import {BOARD_PREFIXES,canWriteBoard} from '../../supabase/functions/_shared/boards';
 import {authEmail,normalizeLoginId,parseStudentId,temporaryCredentials,validateCredentials} from '@/lib/accounts';
 import { canManageTask, canReview, isTeacher, isCouncil, level, managesRole, postSchema, submitForClass, suggestionSchema, type AppState, type Member, type Role } from '@/lib/domain';
 
@@ -211,7 +211,7 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
       setBusy(true);try{const {data,error}=await supabase.functions.invoke('moderate-post',{body:{...parsed,draft,editId}});if(error)throw new Error('게시글을 저장하지 못했습니다. 검토 서버 연결을 확인해 주세요.');await refresh();notify(draft?'임시 저장했습니다.':data.status==='APPROVED'?'규칙 검사를 통과해 공개되었습니다.':'공개되지 않았습니다. 운영진 승인 대기로 저장했습니다.');return data.id as string;}finally{setBusy(false);}
     }
     await commit((s, m) => {
-      if (['notice', 'council', 'report'].includes(parsed.board) && level(m) < 4) throw new Error('공식 게시판은 LEVEL 4 이상만 작성할 수 있습니다.');
+      if (!canWriteBoard(parsed.board, level(m))) throw new Error('이 게시판에 글을 작성할 권한이 없습니다.');
       const previous = s.posts.find(p => p.id === id);
       if (previous && (previous.authorId !== m.id || !['DRAFT', 'REJECTED', 'PENDING', 'APPROVED'].includes(previous.status))) throw new Error('본인 글만 수정할 수 있으며 숨김 처리된 글은 운영진에게 문의해 주세요.');
       const reasons=inspectContent([parsed.prefix,parsed.title].filter(Boolean).join(' '),parsed.content);

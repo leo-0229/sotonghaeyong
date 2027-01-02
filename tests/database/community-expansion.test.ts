@@ -259,3 +259,22 @@ describe('music board and runtime member-name directory',()=>{
  it('does not expose the full moderation name list to authenticated clients',async()=>{await actor(ids.student);await expect(db.query('select public.moderation_member_names()')).rejects.toThrow(/permission denied/);});
  it('allows the trusted service to inspect current member display names',async()=>{await service();expect((await db.query<{names:string[]}>('select public.moderation_member_names() as names')).rows[0].names).toContain('체험student');});
 });
+
+describe('activity report permissions',()=>{
+ const save=(user:string,board:string,id:string|null=null)=>db.query<{id:string}>(
+  "select public.store_moderated_post($1,$2,'활동 보고','이번 달 활동 결과를 공유합니다.','PENDING','{}',$3) as id",[user,board,id]);
+ it('lets L3 create and edit an activity report',async()=>{
+  await service();
+  const id=(await save(ids.officer,'report')).rows[0].id;
+  expect((await save(ids.officer,'report',id)).rows[0].id).toBe(id);
+ });
+ it.each([[ids.student,'report'],[ids.president,'report'],[ids.officer,'notice'],[ids.officer,'council']])('blocks %s from writing to %s',async(user,board)=>{
+  await service();
+  await expect(save(user,board)).rejects.toThrow('BOARD_PERMISSION_DENIED');
+ });
+ it('prevents L3 from moving a report to a notice board',async()=>{
+  await service();
+  const id=(await save(ids.officer,'report')).rows[0].id;
+  await expect(save(ids.officer,'notice',id)).rejects.toThrow('BOARD_PERMISSION_DENIED');
+ });
+});

@@ -181,3 +181,20 @@ test('given names without surnames also wait for review',async({page})=>{
 test('music recommendation board has no prefixes',async({page})=>{
  await choose(page,'일반 학생');await go(page,'/boards/music');await expect(page.getByRole('heading',{name:'노래 추천',exact:true})).toBeVisible();await page.getByRole('link',{name:'글쓰기',exact:true}).last().click();await expect(page.getByRole('combobox',{name:'게시판',exact:true})).toHaveValue('music');await expect(page.getByRole('combobox',{name:'말머리',exact:true})).toHaveCount(0);await page.getByLabel('제목',{exact:true}).fill('오늘 듣기 좋은 연주곡');await page.getByLabel('내용',{exact:true}).fill('잔잔한 피아노 연주곡을 추천해요. 책을 읽으며 듣기 좋아요.');await page.getByRole('button',{name:'게시글 등록',exact:true}).click();await expect(page.getByRole('heading',{name:'오늘 듣기 좋은 연주곡'})).toBeVisible();await expect(page.getByText('승인 대기',{exact:true})).toHaveCount(0);await go(page,'/boards/music');await expect(page.getByRole('combobox',{name:'말머리 필터'})).toHaveCount(0);await expect(page.getByRole('link',{name:/오늘 듣기 좋은 연주곡/})).toBeVisible();await expect(page.locator('[class*=prefix]')).toHaveCount(0);
 });
+
+test('L3 can publish activity reports without gaining notice permissions',async({page})=>{
+ await choose(page,'학생회 임원');
+ await go(page,'/boards/report');
+ await page.locator('main').getByRole('link',{name:'글쓰기'}).click();
+ const board=page.getByRole('combobox',{name:'게시판',exact:true});
+ await expect(board).toHaveValue('report');
+ await expect(board.locator('option[value="notice"],option[value="council"]')).toHaveCount(0);
+ await expect(page.getByRole('combobox',{name:'말머리'})).toHaveValue('활동했어용');
+ await page.getByLabel('제목',{exact:true}).fill('도서관 정리 활동 결과');
+ await page.getByLabel('내용',{exact:true}).fill('도서관 책장을 정리하고 책을 분류했습니다.');
+ await page.getByRole('button',{name:'게시글 등록'}).click();
+ await go(page,'/boards/report');
+ await expect(page.getByRole('link',{name:/도서관 정리 활동 결과/})).toBeVisible();
+ await go(page,'/posts/write?board=notice');
+ await expect(page.getByRole('heading',{name:'접근 권한을 확인해 주세요'})).toBeVisible();
+});
